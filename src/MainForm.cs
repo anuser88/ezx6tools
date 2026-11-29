@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -18,6 +19,9 @@ namespace ezx6tools
         private async void Form1_Load(object sender, EventArgs e)
         {
             VersionLabel.Text = $"v{verInfo.Version}";
+#if DEBUG
+            UpdateStat.Text = "Cannot update in DEBUG mode.";
+#else
             try
             {
                 var latestVer = JsonSerializer.Deserialize<VersionInfo>(await client.GetStringAsync("https://github.com/anuser88/ezx6tools/releases/latest/download/version.json"));
@@ -35,6 +39,7 @@ namespace ezx6tools
             {
                 UpdateStat.Text = "Failed to retrieve version info.";
             }
+# endif
         }
 
         private void BvProCfgBtn_Click(object sender, EventArgs e)
@@ -58,7 +63,22 @@ namespace ezx6tools
 
         private void UpdateBtn_Click(object sender, EventArgs e)
         {
-
+            try
+            {
+                string updater = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "ezx6tools",
+                    "updater.exe"
+                );
+                File.Copy(Environment.ProcessPath!, updater, true);
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = updater,
+                    Arguments = "update",
+                    UseShellExecute = true
+                });
+            }
+            catch { }
         }
 
         private void MainForm_FormClosed(object sender, FormClosedEventArgs e)

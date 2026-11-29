@@ -35,12 +35,17 @@ namespace ezx6tools
                     ApplicationConfiguration.Initialize();
                     Application.Run(new Updater(true));
                 }
-                if (args[0] == "cleanup" && args.Length > 1)
+                if (args[0] == "cleanup")
                 {
                     try
                     {
+                        string path = Path.Combine(
+                            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                            "ezx6tools",
+                            "updater.exe"
+                        );
                         KillInstances();
-                        File.Delete(args[1]);
+                        File.Delete(path);
                     }
                     catch { }
                     _ = Checks();
