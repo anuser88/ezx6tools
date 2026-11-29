@@ -312,19 +312,19 @@ namespace ezx6tools
     }
     public class BvProConfigFormat
     {
-        [JsonPropertyName("activated")]
-        public bool Activated { get; set; }
+		[JsonPropertyName("activated")]
+		public bool Activated { get; set; } = false;
 
-        [JsonPropertyName("targets")]
-        public string[]? Targets { get; set; }
+		[JsonPropertyName("targets")]
+		public string[] Targets { get; set; } = [];
     }
 	public class CacheFormat
     {
         [JsonPropertyName("type")]
-        public string? Type { get; set; }
+        public string? Type { get; set; } = null;
         [JsonPropertyName("data")]
-        public string[]? Data { get; set; }
+        public string[]? Data { get; set; } = [];
 		[JsonPropertyName("timestamp")]
-        public long Timestamp { get; set; }
+		public long Timestamp { get; set; } = 0;
     }
 }

@@ -101,6 +101,7 @@
             Name = "MainForm";
             Text = "ezx6tools";
             Load += Form1_Load;
+            FormClosed += MainForm_FormClosed;
             ResumeLayout(false);
             PerformLayout();
         }

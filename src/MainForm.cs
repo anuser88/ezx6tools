@@ -31,7 +31,10 @@ namespace ezx6tools
                     UpdateStat.Text = "The program is up to date.";
                 }
             }
-            catch { }
+            catch
+            {
+                UpdateStat.Text = "Failed to retrieve version info.";
+            }
         }
 
         private void BvProCfgBtn_Click(object sender, EventArgs e)
@@ -57,10 +60,15 @@ namespace ezx6tools
         {
 
         }
+
+        private void MainForm_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            Application.Exit();
+        }
     }
     public class VersionInfo
     {
         [JsonPropertyName("version")]
-        public string? Version { get; set; }
+        public string? Version { get; set; } = "NULL";
     }
 }

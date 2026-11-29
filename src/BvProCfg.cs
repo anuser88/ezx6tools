@@ -113,7 +113,7 @@ namespace ezx6tools
 
         private void RemoveTarget_Click(object sender, EventArgs e)
         {
-            config.Targets = config?.Targets?.Where((_, i) => i != select).ToArray();
+            config.Targets = config.Targets?.Where((_, i) => i != select).ToArray()!;
             RenderTargets();
             Save.Enabled = true;
             Discard.Enabled = true;
@@ -132,7 +132,7 @@ namespace ezx6tools
                     JsonDocument projectData = JsonDocument.Parse(await client.GetStringAsync($"https://api.scratch.mit.edu/projects/{ProjectId.Text}"));
                     JsonElement author = projectData.RootElement.GetProperty("author");
                     string projectAuthorUsername = author.GetProperty("username").GetString()!;
-                    config.Targets = config?.Targets?.Concat([$"https://api.scratch.mit.edu/users/{projectAuthorUsername}/projects/{ProjectId.Text}/views"]).ToArray();
+                    config.Targets = config.Targets?.Concat([$"https://api.scratch.mit.edu/users/{projectAuthorUsername}/projects/{ProjectId.Text}/views"]).ToArray()!;
                     RenderTargets();
                     Save.Enabled = true;
                     Discard.Enabled = true;

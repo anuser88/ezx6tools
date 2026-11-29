@@ -8,15 +8,21 @@ namespace ezx6tools
         ///  The main entry point for the application.
         /// </summary>
         [STAThread]
-        static async Task Main(string[] args)
+        private static async Task Main(string[] args)
         {
             if (args.Length == 0)
             {
-                _ = Checks(); // Run the checks in the background
-                // To customize application configuration such as set high DPI settings or default font,
-                // see https://aka.ms/applicationconfiguration.
-                ApplicationConfiguration.Initialize();
-                Application.Run(new MainForm());
+                if (InstalledCorrectly())
+                {
+                    _ = Checks();
+                    ApplicationConfiguration.Initialize();
+                    Application.Run(new MainForm());
+                }
+                else
+                {
+                    ApplicationConfiguration.Initialize();
+                    Application.Run(new Updater(false));
+                }
             }
             else
             {
@@ -24,9 +30,26 @@ namespace ezx6tools
                 {
                     await Svc1.Run();
                 }
+                if (args[0] == "update")
+                {
+                    ApplicationConfiguration.Initialize();
+                    Application.Run(new Updater(true));
+                }
+                if (args[0] == "cleanup" && args.Length > 1)
+                {
+                    try
+                    {
+                        KillInstances();
+                        File.Delete(args[1]);
+                    }
+                    catch { }
+                    _ = Checks();
+                    ApplicationConfiguration.Initialize();
+                    Application.Run(new MainForm());
+                }
             }
         }
-        static async Task Checks()
+        private static async Task Checks()
         {
             bool svc1TaskNotExists;
             var psi = new ProcessStartInfo
@@ -62,6 +85,33 @@ namespace ezx6tools
                 UseShellExecute = true
             };
             Process.Start(psi);
+        }
+        private static bool InstalledCorrectly()
+        {
+#if DEBUG
+            return true;
+#else
+            string path = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "ezx6tools",
+                "ezx6tools.exe"
+            );
+
+            return string.Equals(
+                Environment.ProcessPath,
+                path,
+                StringComparison.OrdinalIgnoreCase
+            );
+#endif
+        }
+        public static void KillInstances()
+        {
+            string name = Path.GetFileNameWithoutExtension(Environment.ProcessPath)!;
+            foreach (var p in Process.GetProcessesByName(name))
+            {
+                if (p.Id != Environment.ProcessId)
+                    p.Kill();
+            }
         }
     }
 }
