@@ -96,12 +96,13 @@
             Controls.Add(VersionLabel);
             Controls.Add(BvProCfgBtn);
             Controls.Add(label1);
+            MaximizeBox = false;
             MaximumSize = new Size(800, 600);
             MinimumSize = new Size(800, 600);
             Name = "MainForm";
             Text = "ezx6tools";
-            Load += Form1_Load;
             FormClosed += MainForm_FormClosed;
+            Load += Form1_Load;
             ResumeLayout(false);
             PerformLayout();
         }

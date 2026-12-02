@@ -40,7 +40,7 @@ namespace ezx6tools
                     try
                     {
                         string path = Path.Combine(
-                            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                            Updater.appDataPath,
                             "ezx6tools",
                             "updater.exe"
                         );

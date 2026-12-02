@@ -31,21 +31,22 @@
             TheLabel = new Label();
             InstallBtn = new Button();
             StatusLbl = new Label();
+            DownloadProgressBar = new ProgressBar();
             SuspendLayout();
             // 
             // TheLabel
             // 
-            TheLabel.AutoSize = true;
             TheLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            TheLabel.Location = new Point(116, 9);
+            TheLabel.Location = new Point(12, 9);
             TheLabel.Name = "TheLabel";
-            TheLabel.Size = new Size(218, 21);
+            TheLabel.Size = new Size(418, 21);
             TheLabel.TabIndex = 0;
-            TheLabel.Text = "Ezx6tools Installer/Updater";
+            TheLabel.Text = "Ezx6tools Installer";
+            TheLabel.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // InstallBtn
             // 
-            InstallBtn.Location = new Point(182, 42);
+            InstallBtn.Location = new Point(181, 42);
             InstallBtn.Name = "InstallBtn";
             InstallBtn.Size = new Size(75, 23);
             InstallBtn.TabIndex = 1;
@@ -62,19 +63,33 @@
             StatusLbl.Text = "Click \"Install\" to continue.";
             StatusLbl.TextAlign = ContentAlignment.MiddleCenter;
             // 
+            // DownloadProgressBar
+            // 
+            DownloadProgressBar.Location = new Point(12, 42);
+            DownloadProgressBar.Name = "DownloadProgressBar";
+            DownloadProgressBar.Size = new Size(418, 23);
+            DownloadProgressBar.TabIndex = 3;
+            DownloadProgressBar.Visible = false;
+            // 
             // Updater
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(442, 142);
+            Controls.Add(DownloadProgressBar);
             Controls.Add(StatusLbl);
             Controls.Add(InstallBtn);
             Controls.Add(TheLabel);
+            MaximizeBox = false;
+            MaximumSize = new Size(458, 181);
+            MinimumSize = new Size(458, 181);
             Name = "Updater";
-            Text = "ezx6tools Installer/Updater";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "ezx6tools Installer";
+            TopMost = true;
+            FormClosing += Updater_FormClosing;
             Load += Updater_Load;
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
@@ -82,5 +97,6 @@
         private Label TheLabel;
         private Button InstallBtn;
         private Label StatusLbl;
+        private ProgressBar DownloadProgressBar;
     }
 }

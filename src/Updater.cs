@@ -17,7 +17,17 @@ namespace ezx6tools
             update_ = update;
         }
 
+        public static readonly string appDataPath = Environment.GetFolderPath(
+            Environment.SpecialFolder.LocalApplicationData,
+            Environment.SpecialFolderOption.Create
+        );
+
         private static bool update_;
+
+        private static readonly bool repair_ = Directory.Exists(Path.Combine(
+            appDataPath,
+            "ezx6tools"
+        ));
 
         private static bool done = false;
 
@@ -28,30 +38,47 @@ namespace ezx6tools
             if (update_)
             {
                 InstallBtn_Click(sender, e);
+                Text = "ezx6tools Updater";
+            }
+            if (repair_)
+            {
+                Text = "ezx6tools Repair";
+                TheLabel.Text = "Ezx6tools Repair";
+                StatusLbl.Text = "An installation was found. Click \"Repair\" to repair.";
+                InstallBtn.Text = "Repair";
             }
         }
 
         private async Task UpdateApp()
         {
+            Opacity = 0.7;
             StatusLbl.Text = "Downloading the program...";
-            await DownloadUpdate();
-            StatusLbl.Text = "Installing/Updating the program...";
             Program.KillInstances();
             string dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                appDataPath,
                 "ezx6tools"
             );
             Directory.CreateDirectory(dir);
+            await DownloadUpdate();
+            if (update_) StatusLbl.Text = "Updating the program...";
+            else if (repair_) StatusLbl.Text = "Repairing the program...";
+            else StatusLbl.Text = "Installing the program...";
             string src = Path.Combine(dir, "ezx6tools_new.exe");
             string dest = Path.Combine(dir, "ezx6tools.exe");
             File.Move(src, dest, true);
             done = true;
             InstallBtn.Visible = true;
-            StatusLbl.Text = "The program is installed/updated.";
+            if (repair_)
+            {
+                StatusLbl.Text = "The program has been repaired.";
+            }
+            else
+            {
+                StatusLbl.Text = "The program is installed.";
+            }
             InstallBtn.Text = "Launch";
             string path = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "ezx6tools",
+                dir,
                 "ezx6tools.exe"
             );
             if (update_)
@@ -64,6 +91,7 @@ namespace ezx6tools
                 });
                 Application.Exit();
             }
+            Opacity = 1;
         }
 
         private void InstallBtn_Click(object sender, EventArgs e)
@@ -71,7 +99,7 @@ namespace ezx6tools
             if (done)
             {
                 string path = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    appDataPath,
                     "ezx6tools",
                     "ezx6tools.exe"
                 );
@@ -88,16 +116,70 @@ namespace ezx6tools
                 _ = UpdateApp();
             }
         }
-        private static async Task DownloadUpdate()
+        private async Task DownloadUpdate()
         {
             string path = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                appDataPath,
                 "ezx6tools",
                 "ezx6tools_new.exe"
             );
-            using var downloadStream = await client.GetStreamAsync("https://github.com/anuser88/ezx6tools/releases/latest/download/ezx6tools.exe");
-            using var fileStream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 4096, true);
-            await downloadStream.CopyToAsync(fileStream);
+            await DownloadFile("https://github.com/anuser88/ezx6tools/releases/latest/download/ezx6tools.exe", path, DownloadProgressBar);
+        }
+        private void Updater_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (done)
+            {
+                File.Delete(Path.Combine(
+                    appDataPath,
+                    "ezx6tools",
+                    "ezx6tools_new.exe"
+                ));
+                Application.Exit();
+            }
+            else
+            {
+                if (MessageBox.Show(
+                    "Exit the installer?",
+                    "Confirm",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question
+                ) == DialogResult.Yes)
+                {
+                    done = true;
+                    Application.Exit();
+                }
+                else e.Cancel = true;
+            }
+        }
+
+        public static async Task DownloadFile(string url, string path, ProgressBar? progress = null)
+        {
+            progress?.Visible = true;
+            using var response = await client.GetAsync(
+                url,
+                HttpCompletionOption.ResponseHeadersRead
+            );
+            response.EnsureSuccessStatusCode();
+            long total = response.Content.Headers.ContentLength ?? -1;
+            await using var input = await response.Content.ReadAsStreamAsync();
+            await using var output = File.Create(path);
+            byte[] buffer = new byte[81920];
+            long downloaded = 0;
+            int read;
+            progress?.Value = 0;
+            progress?.Style = total > 0
+                ? ProgressBarStyle.Continuous
+                : ProgressBarStyle.Marquee;
+            while ((read = await input.ReadAsync(buffer)) > 0)
+            {
+                await output.WriteAsync(buffer.AsMemory(0, read));
+                downloaded += read;
+                if (total > 0)
+                {
+                    progress?.Value = (int)(downloaded * 100 / total);
+                }
+            }
+            progress?.Visible = false;
         }
     }
 }

@@ -172,7 +172,11 @@
             Controls.Add(Discard);
             Controls.Add(Save);
             Controls.Add(TargetList);
+            MaximizeBox = false;
+            MaximumSize = new Size(816, 489);
+            MinimumSize = new Size(816, 489);
             Name = "BvProCfg";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "BvPro Config";
             FormClosed += Form2_FormClosed;
             Load += Form2_Load;

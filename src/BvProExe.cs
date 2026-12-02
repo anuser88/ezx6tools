@@ -282,7 +282,7 @@ namespace ezx6tools
 		{
 			try
 			{
-				string config = File.ReadAllText(Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ezx6tools", "bvprocfg.json"));
+				string config = File.ReadAllText(Path.Join(Updater.appDataPath, "ezx6tools", "bvprocfg.json"));
                 return JsonSerializer.Deserialize<BvProConfigFormat>(config) ?? new BvProConfigFormat { Activated = false, Targets = [] };
             }
 			catch
@@ -295,13 +295,13 @@ namespace ezx6tools
 			var cache = GetCache();
             cache.Type = type;
 			cache.Data = data;
-			File.WriteAllText(Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ezx6tools", "bvprocache.json"), JsonSerializer.Serialize(cache));
+			File.WriteAllText(Path.Join(Updater.appDataPath, "ezx6tools", "bvprocache.json"), JsonSerializer.Serialize(cache));
         }
 		private static CacheFormat GetCache()
 		{
             try
             {
-                string cache = File.ReadAllText(Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ezx6tools", "bvprocache.json"));
+                string cache = File.ReadAllText(Path.Join(Updater.appDataPath, "ezx6tools", "bvprocache.json"));
                 return JsonSerializer.Deserialize<CacheFormat>(cache) ?? new CacheFormat { Type = null, Data = [], Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() };
             }
             catch
