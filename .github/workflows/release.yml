@@ -44,7 +44,7 @@ jobs:
             /p:TrimMode=partial `
             /p:_SuppressWinFormsTrimError=true `
             /p:InvariantGlobalization=true `
-            -o publish
+            /p:OutputPath=publish
 
       - name: Create Release
         env:
