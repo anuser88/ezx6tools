@@ -61,6 +61,9 @@ namespace ezx6tools
         }
         private static async Task Checks()
         {
+#if DEBUG
+            ProcessStartInfo psi;
+#else
             bool svc1TaskNotExists;
             var psi = new ProcessStartInfo
             {
@@ -87,6 +90,7 @@ namespace ezx6tools
                 };
                 Process.Start(psi);
             }
+#endif
             Directory.CreateDirectory(Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ezx6tools"));
             psi = new ProcessStartInfo
             {

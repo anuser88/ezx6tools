@@ -21,6 +21,7 @@ namespace ezx6tools
             VersionLabel.Text = $"v{verInfo.Version}";
 #if DEBUG
             UpdateStat.Text = "Cannot update in DEBUG mode.";
+            UninsBtn.Visible = false;
 #else
             try
             {
@@ -89,6 +90,21 @@ namespace ezx6tools
         private void UninsBtn_Click(object sender, EventArgs e)
         {
             Program.Uninstall();
+        }
+
+        private async void CleanBtn_Click(object sender, EventArgs e)
+        {
+            CleanBtn.Enabled = false;
+            ProcessStartInfo psi = new()
+            {
+                FileName = "cmd",
+                Arguments = "/c rd /s /q %tmp%",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            Process? proc = Process.Start(psi);
+            if (proc != null) await proc.WaitForExitAsync();
+            CleanBtn.Enabled = true;
         }
     }
     public class VersionInfo

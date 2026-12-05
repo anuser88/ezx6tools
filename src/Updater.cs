@@ -226,6 +226,7 @@ namespace ezx6tools
             StatusLbl.Text = "The program has been uninstalled.";
             InstallBtn.Visible = true;
             InstallBtn.Text = "Close";
+            done = true;
             Opacity = 1;
         }
 

@@ -28,30 +28,31 @@
         /// </summary>
         private void InitializeComponent()
         {
-            label1 = new Label();
+            Labelsi = new Label();
             BvProCfgBtn = new Button();
             VersionLabel = new Label();
             UpdateBtn = new Button();
             UpdateStat = new Label();
             UninsBtn = new Button();
+            CleanBtn = new Button();
             SuspendLayout();
             // 
-            // label1
+            // Labelsi
             // 
-            label1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.Location = new Point(335, 22);
-            label1.Name = "label1";
-            label1.Size = new Size(107, 30);
-            label1.TabIndex = 0;
-            label1.Text = "ezx6tools";
+            Labelsi.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            Labelsi.Font = new Font("Segoe UI", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            Labelsi.Location = new Point(12, 22);
+            Labelsi.Name = "Labelsi";
+            Labelsi.Size = new Size(760, 30);
+            Labelsi.TabIndex = 0;
+            Labelsi.Text = "ezx6tools";
+            Labelsi.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // BvProCfgBtn
             // 
-            BvProCfgBtn.Location = new Point(335, 136);
+            BvProCfgBtn.Location = new Point(238, 86);
             BvProCfgBtn.Name = "BvProCfgBtn";
-            BvProCfgBtn.Size = new Size(104, 23);
+            BvProCfgBtn.Size = new Size(103, 23);
             BvProCfgBtn.TabIndex = 1;
             BvProCfgBtn.Text = "BvPro Config";
             BvProCfgBtn.UseVisualStyleBackColor = true;
@@ -96,18 +97,29 @@
             UninsBtn.UseVisualStyleBackColor = true;
             UninsBtn.Click += UninsBtn_Click;
             // 
+            // CleanBtn
+            // 
+            CleanBtn.Location = new Point(439, 86);
+            CleanBtn.Name = "CleanBtn";
+            CleanBtn.Size = new Size(104, 23);
+            CleanBtn.TabIndex = 6;
+            CleanBtn.Text = "Clean PC";
+            CleanBtn.UseVisualStyleBackColor = true;
+            CleanBtn.Click += CleanBtn_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoSize = true;
             ClientSize = new Size(784, 561);
+            Controls.Add(CleanBtn);
             Controls.Add(UninsBtn);
             Controls.Add(UpdateStat);
             Controls.Add(UpdateBtn);
             Controls.Add(VersionLabel);
             Controls.Add(BvProCfgBtn);
-            Controls.Add(label1);
+            Controls.Add(Labelsi);
             MaximizeBox = false;
             MaximumSize = new Size(800, 600);
             MinimumSize = new Size(800, 600);
@@ -121,11 +133,12 @@
 
         #endregion
 
-        private Label label1;
+        private Label Labelsi;
         private Button BvProCfgBtn;
         private Label VersionLabel;
         private Button UpdateBtn;
         private Label UpdateStat;
         private Button UninsBtn;
+        private Button CleanBtn;
     }
 }
