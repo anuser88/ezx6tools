@@ -10,12 +10,18 @@ namespace ezx6tools
         public MainForm()
         {
             InitializeComponent();
+#if DEBUG
+            DevMode();
+#endif
         }
 
         public static readonly VersionInfo verInfo = GetVersion();
 
-        private static readonly HttpClient client = new();
+#if RELEASE
+        private static int devMode = 7;
 
+        private static readonly HttpClient client = new();
+#endif
         private async void Form1_Load(object sender, EventArgs e)
         {
             VersionLabel.Text = $"v{verInfo.Version}";
@@ -40,7 +46,7 @@ namespace ezx6tools
             {
                 UpdateStat.Text = "Failed to retrieve version info.";
             }
-# endif
+#endif
         }
 
         private void BvProCfgBtn_Click(object sender, EventArgs e)
@@ -59,7 +65,16 @@ namespace ezx6tools
 
         private void VersionLabel_Click(object sender, EventArgs e)
         {
+#if RELEASE
+            if (devMode > 0) devMode--;
+            if (devMode == 0) DevMode();
+#endif
+        }
 
+        private void DevMode()
+        {
+            MessageBox.Show("Developer mode enabled.");
+            UpdateStat.Text = "Developer mode enabled.";
         }
 
         private void UpdateBtn_Click(object sender, EventArgs e)
@@ -84,6 +99,9 @@ namespace ezx6tools
 
         private void MainForm_FormClosed(object sender, FormClosedEventArgs e)
         {
+#if DEBUG
+            Program.KillInstances();
+#endif
             Application.Exit();
         }
 
@@ -105,6 +123,15 @@ namespace ezx6tools
             Process? proc = Process.Start(psi);
             if (proc != null) await proc.WaitForExitAsync();
             CleanBtn.Enabled = true;
+        }
+
+        private void Lbl1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "https://github.com/anuser88",
+                UseShellExecute = true
+            });
         }
     }
     public class VersionInfo

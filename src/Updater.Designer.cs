@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Updater));
             TheLabel = new Label();
             InstallBtn = new Button();
             StatusLbl = new Label();
@@ -104,6 +105,7 @@
             Controls.Add(StatusLbl);
             Controls.Add(InstallBtn);
             Controls.Add(TheLabel);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             MaximizeBox = false;
             MaximumSize = new Size(458, 181);
             MinimumSize = new Size(458, 181);

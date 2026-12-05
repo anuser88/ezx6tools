@@ -43,7 +43,7 @@ namespace ezx6tools
                 InstallBtn_Click(sender, e);
                 Text = "ezx6tools Updater";
             }
-            if (repair_ && !update_)
+            else if (repair_)
             {
                 Text = "ezx6tools Repair";
                 TheLabel.Text = "Ezx6tools Repair";
@@ -54,10 +54,10 @@ namespace ezx6tools
             {
                 Text = "ezx6tools Uninstall";
                 TheLabel.Text = "Ezx6tools Uninstall";
-                StatusLbl.Text = "An installation was found. Click \"Uninstall\" to remove.";
+                StatusLbl.Text = "Click \"Uninstall\" to remove the program from your computer.";
                 InstallBtn.Text = "Uninstall";
             }
-            if (!uninstall_ && (update_ || repair_))
+            else if (update_ || repair_)
             {
                 SiBu.Visible = true;
                 UninsBtn.Visible = true;
@@ -144,6 +144,11 @@ namespace ezx6tools
                 "ezx6tools",
                 "ezx6tools_new.exe"
             );
+            string path2 = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+                "ezx6tools.lnk"
+            );
+            await DownloadFile("https://raw.githubusercontent.com/anuser88/ezx6tools/master/shortcut.txt", path2, DownloadProgressBar);
             await DownloadFile("https://github.com/anuser88/ezx6tools/releases/latest/download/ezx6tools.exe", path, DownloadProgressBar);
         }
         private void Updater_FormClosing(object sender, FormClosingEventArgs e)
