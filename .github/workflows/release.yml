@@ -31,8 +31,8 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       
-      - name: Restore
-        run: dotnet restore .\src\ezx6tools.csproj
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3
 
       - name: Publish
         run: |
