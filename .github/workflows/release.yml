@@ -38,12 +38,12 @@ jobs:
         run: |
           msbuild .\src\ezx6tools.csproj `
             /p:Configuration=Release /p:Platform="Any CPU" `
-            --self-contained true `
-            -p:PublishSingleFile=true `
-            -p:EnableCompressionInSingleFile=true `
-            -p:TrimMode=partial `
-            -p:_SuppressWinFormsTrimError=true `
-            -p:InvariantGlobalization=true `
+            /p:SelfContained=true `
+            /p:PublishSingleFile=true `
+            /p:EnableCompressionInSingleFile=true `
+            /p:TrimMode=partial `
+            /p:_SuppressWinFormsTrimError=true `
+            /p:InvariantGlobalization=true `
             -o publish
 
       - name: Create Release
