@@ -85,6 +85,11 @@ namespace ezx6tools
         {
             Application.Exit();
         }
+
+        private void UninsBtn_Click(object sender, EventArgs e)
+        {
+            Program.Uninstall();
+        }
     }
     public class VersionInfo
     {

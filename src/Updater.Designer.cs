@@ -32,6 +32,8 @@
             InstallBtn = new Button();
             StatusLbl = new Label();
             DownloadProgressBar = new ProgressBar();
+            UninsBtn = new Button();
+            SiBu = new Label();
             SuspendLayout();
             // 
             // TheLabel
@@ -71,11 +73,33 @@
             DownloadProgressBar.TabIndex = 3;
             DownloadProgressBar.Visible = false;
             // 
+            // UninsBtn
+            // 
+            UninsBtn.Location = new Point(248, 107);
+            UninsBtn.Name = "UninsBtn";
+            UninsBtn.Size = new Size(75, 23);
+            UninsBtn.TabIndex = 4;
+            UninsBtn.Text = "Uninstall";
+            UninsBtn.UseVisualStyleBackColor = true;
+            UninsBtn.Visible = false;
+            UninsBtn.Click += UninsBtn_Click;
+            // 
+            // SiBu
+            // 
+            SiBu.Location = new Point(12, 111);
+            SiBu.Name = "SiBu";
+            SiBu.Size = new Size(230, 23);
+            SiBu.TabIndex = 5;
+            SiBu.Text = "Or if you want to uninstall the program";
+            SiBu.Visible = false;
+            // 
             // Updater
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(442, 142);
+            Controls.Add(SiBu);
+            Controls.Add(UninsBtn);
             Controls.Add(DownloadProgressBar);
             Controls.Add(StatusLbl);
             Controls.Add(InstallBtn);
@@ -98,5 +122,7 @@
         private Button InstallBtn;
         private Label StatusLbl;
         private ProgressBar DownloadProgressBar;
+        private Button UninsBtn;
+        private Label SiBu;
     }
 }

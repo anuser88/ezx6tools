@@ -33,6 +33,7 @@
             VersionLabel = new Label();
             UpdateBtn = new Button();
             UpdateStat = new Label();
+            UninsBtn = new Button();
             SuspendLayout();
             // 
             // label1
@@ -85,12 +86,23 @@
             UpdateStat.Size = new Size(0, 15);
             UpdateStat.TabIndex = 4;
             // 
+            // UninsBtn
+            // 
+            UninsBtn.Location = new Point(12, 497);
+            UninsBtn.Name = "UninsBtn";
+            UninsBtn.Size = new Size(75, 23);
+            UninsBtn.TabIndex = 5;
+            UninsBtn.Text = "Uninstall";
+            UninsBtn.UseVisualStyleBackColor = true;
+            UninsBtn.Click += UninsBtn_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoSize = true;
             ClientSize = new Size(784, 561);
+            Controls.Add(UninsBtn);
             Controls.Add(UpdateStat);
             Controls.Add(UpdateBtn);
             Controls.Add(VersionLabel);
@@ -114,5 +126,6 @@
         private Label VersionLabel;
         private Button UpdateBtn;
         private Label UpdateStat;
+        private Button UninsBtn;
     }
 }

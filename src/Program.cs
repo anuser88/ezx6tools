@@ -52,6 +52,11 @@ namespace ezx6tools
                     ApplicationConfiguration.Initialize();
                     Application.Run(new MainForm());
                 }
+                if (args[0] == "uninstall")
+                {
+                    ApplicationConfiguration.Initialize();
+                    Application.Run(new Updater(false, true));
+                }
             }
         }
         private static async Task Checks()
@@ -75,7 +80,7 @@ namespace ezx6tools
                 psi = new ProcessStartInfo
                 {
                     FileName = "schtasks.exe",
-                    Arguments = $"/create /tn ezx6tools-svc1 /tr \"{Environment.ProcessPath} svc1\" /sc onlogon /f",
+                    Arguments = $"/create /tn ezx6tools-svc1 /tr \"{Path.Join(Updater.appDataPath, "ezx6tools", "ezx6tools.exe")} svc1\" /sc onlogon /f",
                     UseShellExecute = true,
                     WindowStyle = ProcessWindowStyle.Hidden,
                     Verb = "runas"
@@ -117,6 +122,26 @@ namespace ezx6tools
                 if (p.Id != Environment.ProcessId)
                     p.Kill();
             }
+        }
+        public static void Uninstall()
+        {
+            try
+            {
+                string uninstaller = Path.Combine(
+                    Path.GetTempPath(),
+                    "ezx6tools_unins.exe"
+                );
+                File.Copy(Environment.ProcessPath!, uninstaller, true);
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = uninstaller,
+                    Arguments = "uninstall",
+                    UseShellExecute = true,
+                    Verb = "runas"
+                });
+                Application.Exit();
+            }
+            catch { }
         }
     }
 }
