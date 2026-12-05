@@ -116,7 +116,7 @@ namespace ezx6tools
         }
         public static void KillInstances()
         {
-            string name = Path.GetFileNameWithoutExtension(Environment.ProcessPath)!;
+            string name = "ezx6tools";
             foreach (var p in Process.GetProcessesByName(name))
             {
                 if (p.Id != Environment.ProcessId)

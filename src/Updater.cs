@@ -57,7 +57,7 @@ namespace ezx6tools
                 StatusLbl.Text = "An installation was found. Click \"Uninstall\" to remove.";
                 InstallBtn.Text = "Uninstall";
             }
-            if (update_ || repair_)
+            if (!uninstall_ && (update_ || repair_))
             {
                 SiBu.Visible = true;
                 UninsBtn.Visible = true;
