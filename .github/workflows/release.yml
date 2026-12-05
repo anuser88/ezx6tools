@@ -34,6 +34,9 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v3
 
+      - name: NuGet Restore
+        run: nuget restore ezx6tools.slnx
+        
       - name: Publish
         run: |
           msbuild .\src\ezx6tools.csproj `
