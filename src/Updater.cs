@@ -43,7 +43,7 @@ namespace ezx6tools
                 InstallBtn_Click(sender, e);
                 Text = "ezx6tools Updater";
             }
-            if (repair_)
+            if (repair_ && !update_)
             {
                 Text = "ezx6tools Repair";
                 TheLabel.Text = "Ezx6tools Repair";
@@ -111,6 +111,8 @@ namespace ezx6tools
 
         private void InstallBtn_Click(object sender, EventArgs e)
         {
+            UninsBtn.Visible = false;
+            SiBu.Visible = false;
             if (done)
             {
                 if (!uninstall_)
