@@ -145,11 +145,12 @@ namespace ezx6tools
                 "ezx6tools_new.exe"
             );
             string path2 = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-                "ezx6tools.lnk"
+                appDataPath,
+                "ezx6tools",
+                "ezx6tools.exe"
             );
-            await DownloadFile("https://raw.githubusercontent.com/anuser88/ezx6tools/master/shortcut.txt", path2, DownloadProgressBar);
             await DownloadFile("https://github.com/anuser88/ezx6tools/releases/latest/download/ezx6tools.exe", path, DownloadProgressBar);
+            CreateDesktopShortcut(path2);
         }
         private void Updater_FormClosing(object sender, FormClosingEventArgs e)
         {
@@ -241,6 +242,18 @@ namespace ezx6tools
         {
             done = true;
             Program.Uninstall();
+        }
+
+        private static void CreateDesktopShortcut(string path)
+        {
+            string d = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            string s = Path.Combine(d, "ezx6tools.lnk");
+            IWshRuntimeLibrary.WshShell sh = new();
+            IWshRuntimeLibrary.IWshShortcut shortcut = (IWshRuntimeLibrary.IWshShortcut)sh.CreateShortcut(s);
+            shortcut.TargetPath = path;
+            shortcut.WorkingDirectory = Path.GetDirectoryName(path);
+            shortcut.Description = "Tools made by ezx6t.";
+            shortcut.Save();
         }
     }
 }
