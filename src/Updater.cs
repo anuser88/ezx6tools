@@ -14,6 +14,23 @@ namespace ezx6tools
         public Updater(bool update, bool uninstall = false)
         {
             InitializeComponent();
+            _ = new Mutex(
+                initiallyOwned: true,
+                name: "Ezx6t.Tools.Installer.SingleInstance",
+                createdNew: out bool createdNew
+            );
+            if (!createdNew)
+            {
+                MessageBox.Show(
+                    "Another instance of the installer is already running.",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+                uninstall_ = true;
+                done = true;
+                Application.Exit();
+            }
             update_ = update;
             uninstall_ = uninstall;
         }
@@ -81,6 +98,15 @@ namespace ezx6tools
             string src = Path.Combine(dir, "ezx6tools_new.exe");
             string dest = Path.Combine(dir, "ezx6tools.exe");
             File.Move(src, dest, true);
+            ProcessStartInfo psi = new()
+            {
+                FileName = Environment.ProcessPath,
+                Arguments = "schedule",
+                UseShellExecute = true,
+                WindowStyle = ProcessWindowStyle.Hidden,
+                Verb = "runas"
+            };
+            Process.Start(psi);
             done = true;
             InstallBtn.Visible = true;
             if (repair_)
@@ -154,7 +180,7 @@ namespace ezx6tools
         }
         private void Updater_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (done)
+            if (done && !uninstall_)
             {
                 File.Delete(Path.Combine(
                     appDataPath,
@@ -172,12 +198,14 @@ namespace ezx6tools
                     MessageBoxIcon.Question
                 ) == DialogResult.Yes)
                 {
+                    uninstall_ = true;
                     done = true;
                     Application.Exit();
                 }
                 else e.Cancel = true;
             }
             if (uninstall_)
+            {
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = "cmd.exe",
@@ -185,6 +213,7 @@ namespace ezx6tools
                     WindowStyle = ProcessWindowStyle.Hidden,
                     CreateNoWindow = true
                 });
+            }
         }
 
         public static async Task DownloadFile(string url, string path, ProgressBar? progress = null)
@@ -231,6 +260,7 @@ namespace ezx6tools
                 CreateNoWindow = true
             });
             Directory.Delete(Path.Combine(appDataPath, "ezx6tools"), true);
+            File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "ezx6tools.lnk"));
             StatusLbl.Text = "The program has been uninstalled.";
             InstallBtn.Visible = true;
             InstallBtn.Text = "Close";

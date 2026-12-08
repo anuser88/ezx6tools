@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 
 namespace ezx6tools
 {
-	public class Svc1
+	public partial class Svc1
 	{
 		public Svc1()
 		{

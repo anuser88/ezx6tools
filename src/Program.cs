@@ -30,12 +30,12 @@ namespace ezx6tools
                 {
                     await Svc1.Run();
                 }
-                if (args[0] == "update")
+                else if (args[0] == "update")
                 {
                     ApplicationConfiguration.Initialize();
                     Application.Run(new Updater(true));
                 }
-                if (args[0] == "cleanup")
+                else if (args[0] == "cleanup")
                 {
                     try
                     {
@@ -52,10 +52,14 @@ namespace ezx6tools
                     ApplicationConfiguration.Initialize();
                     Application.Run(new MainForm());
                 }
-                if (args[0] == "uninstall")
+                else if (args[0] == "uninstall")
                 {
                     ApplicationConfiguration.Initialize();
                     Application.Run(new Updater(false, true));
+                }
+                else if (args[0] == "schedule")
+                {
+                    ScheduleTasks();
                 }
             }
         }
@@ -80,10 +84,10 @@ namespace ezx6tools
             }
             if (svc1TaskNotExists)
             {
-                psi = new ProcessStartInfo
+                psi = new()
                 {
-                    FileName = "schtasks.exe",
-                    Arguments = $"/create /tn ezx6tools-svc1 /tr \"{Path.Join(Updater.appDataPath, "ezx6tools", "ezx6tools.exe")} svc1\" /sc onlogon /f",
+                    FileName = Environment.ProcessPath,
+                    Arguments = "schedule",
                     UseShellExecute = true,
                     WindowStyle = ProcessWindowStyle.Hidden,
                     Verb = "runas"
@@ -146,6 +150,17 @@ namespace ezx6tools
                 Application.Exit();
             }
             catch { }
+        }
+        public static void ScheduleTasks()
+        {
+            ProcessStartInfo psi = new()
+            {
+                FileName = "schtasks.exe",
+                Arguments = $"/create /tn ezx6tools-svc1 /tr \"{Path.Join(Updater.appDataPath, "ezx6tools", "ezx6tools.exe")} svc1\" /sc onlogon /f",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            Process.Start(psi);
         }
     }
 }
