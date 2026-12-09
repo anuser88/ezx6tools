@@ -1,5 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using System.IO.Pipes;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -7,35 +9,58 @@ using System.Text.Json.Serialization;
 
 namespace ezx6tools
 {
-	public partial class Svc1
+	public class Svc
 	{
-		public Svc1()
+		public Svc()
 		{
 		}
 		public static async Task Run()
 		{
-            _ = new Mutex(
-				initiallyOwned: true,
-				name: "Ezx6t.Tools.Svc1.SingleInstance",
-				createdNew: out bool createdNew
-			);
-            if (!createdNew) return;
-			_ = Hear();
-            await BvPro.Run();
-		}
-        static async Task Hear()
-        {
-            while (true)
-            {
-                using var server = new NamedPipeServerStream(
-                    "ezx6t_tools_svc1_bvprohear",
-                    PipeDirection.In
-                );
-                await server.WaitForConnectionAsync();
-                using var reader = new StreamReader(server, Encoding.UTF8);
-                string? cmd = await reader.ReadLineAsync();
-                if (cmd == "reload") BvPro.Restart();
+			OoOoSiBu();
+			for (; ; )
+			{
+				Task[] tasks = [
+					BvPro.Run()
+				];
+				await Task.WhenAll(tasks);
+				await Task.Delay(10000);
             }
+		}
+		private static void OoOoSiBu()
+		{
+            _ = new Mutex(
+                initiallyOwned: true,
+                name: "Ezx6t.Tools.Svc.SingleInstance",
+                createdNew: out bool createdNew
+            );
+            if (!createdNew) Environment.Exit(1);
+            _ = Hear();
+        }
+        public static async Task Hear()
+        {
+            var security = new PipeSecurity();
+            security.AddAccessRule(new PipeAccessRule(
+                new SecurityIdentifier(WellKnownSidType.WorldSid, null),
+                PipeAccessRights.ReadWrite,
+                AccessControlType.Allow
+            ));
+			for (; ; )
+			{
+				using var server = NamedPipeServerStreamAcl.Create(
+					"ezx6t_tools_svc_hear",
+					PipeDirection.InOut,
+					1,
+					PipeTransmissionMode.Byte,
+					PipeOptions.Asynchronous,
+					4096,
+					4096,
+					security
+				);
+				await server.WaitForConnectionAsync();
+				using var reader = new StreamReader(server, Encoding.UTF8);
+				string? cmd = await reader.ReadLineAsync();
+				if (cmd == "bvpro-reload") BvPro.Restart();
+			}
         }
     }
 	public class BvPro
@@ -86,7 +111,7 @@ namespace ezx6tools
 		}
 		public static async Task Run()
 		{
-			try
+            try
 			{
 				client.Timeout = TimeSpan.FromSeconds(15);
 			}

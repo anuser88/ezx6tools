@@ -45,124 +45,81 @@
             // 
             // TargetList
             // 
+            resources.ApplyResources(TargetList, "TargetList");
             TargetList.Columns.AddRange(new ColumnHeader[] { columnHeader1, columnHeader2 });
-            TargetList.Dock = DockStyle.Bottom;
-            TargetList.Location = new Point(0, 158);
-            TargetList.MaximumSize = new Size(800, 292);
-            TargetList.MinimumSize = new Size(800, 292);
             TargetList.Name = "TargetList";
-            TargetList.Size = new Size(800, 292);
-            TargetList.TabIndex = 0;
             TargetList.UseCompatibleStateImageBehavior = false;
             TargetList.View = View.Details;
-            TargetList.Click += TargetList_Click;
+            TargetList.SelectedIndexChanged += TargetList_SelectedIndexChanged;
             // 
             // columnHeader1
             // 
-            columnHeader1.Text = "Index";
-            columnHeader1.Width = 41;
+            resources.ApplyResources(columnHeader1, "columnHeader1");
             // 
             // columnHeader2
             // 
-            columnHeader2.Text = "Target";
-            columnHeader2.Width = 755;
+            resources.ApplyResources(columnHeader2, "columnHeader2");
             // 
             // Save
             // 
-            Save.Enabled = false;
-            Save.Location = new Point(12, 12);
+            resources.ApplyResources(Save, "Save");
             Save.Name = "Save";
-            Save.Size = new Size(101, 23);
-            Save.TabIndex = 1;
-            Save.Text = "Save changes";
             Save.UseVisualStyleBackColor = true;
             Save.Click += Save_Click;
             // 
             // Discard
             // 
-            Discard.Enabled = false;
-            Discard.Location = new Point(119, 12);
+            resources.ApplyResources(Discard, "Discard");
             Discard.Name = "Discard";
-            Discard.Size = new Size(101, 23);
-            Discard.TabIndex = 2;
-            Discard.Text = "Discard changes";
             Discard.UseVisualStyleBackColor = true;
             Discard.Click += Discard_Click;
             // 
             // TheLabel
             // 
-            TheLabel.AutoSize = true;
-            TheLabel.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            TheLabel.Location = new Point(226, 12);
+            resources.ApplyResources(TheLabel, "TheLabel");
             TheLabel.Name = "TheLabel";
-            TheLabel.Size = new Size(192, 21);
-            TheLabel.TabIndex = 3;
-            TheLabel.Text = "Welcome to BvPro Config!";
             // 
             // ProjectId
             // 
+            resources.ApplyResources(ProjectId, "ProjectId");
             ProjectId.BackColor = SystemColors.Control;
-            ProjectId.Location = new Point(300, 49);
             ProjectId.Name = "ProjectId";
-            ProjectId.PlaceholderText = "your project id here";
-            ProjectId.Size = new Size(136, 23);
-            ProjectId.TabIndex = 4;
-            ProjectId.WordWrap = false;
             // 
             // LblSi
             // 
-            LblSi.AutoSize = true;
-            LblSi.Location = new Point(119, 53);
+            resources.ApplyResources(LblSi, "LblSi");
             LblSi.Name = "LblSi";
-            LblSi.Size = new Size(181, 15);
-            LblSi.TabIndex = 5;
-            LblSi.Text = "https://scratch.mit.edu/projects/";
             // 
             // AddTarget
             // 
-            AddTarget.Location = new Point(12, 49);
+            resources.ApplyResources(AddTarget, "AddTarget");
             AddTarget.Name = "AddTarget";
-            AddTarget.Size = new Size(101, 23);
-            AddTarget.TabIndex = 6;
-            AddTarget.Text = "Add target";
             AddTarget.UseVisualStyleBackColor = true;
             AddTarget.Click += AddTarget_Click;
             // 
             // RemoveTarget
             // 
-            RemoveTarget.Enabled = false;
-            RemoveTarget.Location = new Point(12, 87);
+            resources.ApplyResources(RemoveTarget, "RemoveTarget");
             RemoveTarget.Name = "RemoveTarget";
-            RemoveTarget.Size = new Size(101, 23);
-            RemoveTarget.TabIndex = 7;
-            RemoveTarget.Text = "Remove target";
             RemoveTarget.UseVisualStyleBackColor = true;
             RemoveTarget.Click += RemoveTarget_Click;
             // 
             // LblSlct
             // 
-            LblSlct.AutoSize = true;
-            LblSlct.Location = new Point(119, 91);
+            resources.ApplyResources(LblSlct, "LblSlct");
             LblSlct.Name = "LblSlct";
-            LblSlct.Size = new Size(325, 15);
-            LblSlct.TabIndex = 8;
-            LblSlct.Text = "No target selected. Click the index number to select a target.";
             // 
             // EnableOrDisable
             // 
-            EnableOrDisable.Location = new Point(12, 125);
+            resources.ApplyResources(EnableOrDisable, "EnableOrDisable");
             EnableOrDisable.Name = "EnableOrDisable";
-            EnableOrDisable.Size = new Size(101, 23);
-            EnableOrDisable.TabIndex = 9;
-            EnableOrDisable.Text = "Enable BvPro";
             EnableOrDisable.UseVisualStyleBackColor = true;
             EnableOrDisable.Click += EnableOrDisable_Click;
             // 
             // BvProCfg
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            resources.ApplyResources(this, "$this");
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
             Controls.Add(EnableOrDisable);
             Controls.Add(LblSlct);
             Controls.Add(RemoveTarget);
@@ -173,15 +130,11 @@
             Controls.Add(Discard);
             Controls.Add(Save);
             Controls.Add(TargetList);
-            Icon = (Icon)resources.GetObject("$this.Icon");
             MaximizeBox = false;
-            MaximumSize = new Size(816, 489);
-            MinimumSize = new Size(816, 489);
             Name = "BvProCfg";
-            StartPosition = FormStartPosition.CenterScreen;
-            Text = "BvPro Config";
-            FormClosed += Form2_FormClosed;
-            Load += Form2_Load;
+            FormClosing += BvProCfg_FormClosing;
+            FormClosed += BvProCfg_FormClosed;
+            Load += BvProCfg_Load;
             ResumeLayout(false);
             PerformLayout();
         }

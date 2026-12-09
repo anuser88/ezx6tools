@@ -38,6 +38,7 @@
             CleanBtn = new Button();
             Lbl1 = new LinkLabel();
             Lbl3 = new Label();
+            ExeRedirCfgBtn = new Button();
             SuspendLayout();
             // 
             // Lbl2
@@ -63,6 +64,7 @@
             // 
             // VersionLabel
             // 
+            VersionLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             VersionLabel.Location = new Point(503, 543);
             VersionLabel.Name = "VersionLabel";
             VersionLabel.RightToLeft = RightToLeft.No;
@@ -130,12 +132,23 @@
             Lbl3.TabIndex = 8;
             Lbl3.Text = "made by";
             // 
+            // ExeRedirCfgBtn
+            // 
+            ExeRedirCfgBtn.Location = new Point(238, 130);
+            ExeRedirCfgBtn.Name = "ExeRedirCfgBtn";
+            ExeRedirCfgBtn.Size = new Size(103, 23);
+            ExeRedirCfgBtn.TabIndex = 9;
+            ExeRedirCfgBtn.Text = "ExeRedir Config";
+            ExeRedirCfgBtn.UseVisualStyleBackColor = true;
+            ExeRedirCfgBtn.Click += ExeRedirCfgBtn_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoSize = true;
             ClientSize = new Size(784, 561);
+            Controls.Add(ExeRedirCfgBtn);
             Controls.Add(Lbl3);
             Controls.Add(Lbl1);
             Controls.Add(CleanBtn);
@@ -152,7 +165,7 @@
             Name = "MainForm";
             Text = "ezx6tools";
             FormClosed += MainForm_FormClosed;
-            Load += Form1_Load;
+            Load += MainForm_Load;
             ResumeLayout(false);
             PerformLayout();
         }
@@ -168,5 +181,6 @@
         private Button CleanBtn;
         private LinkLabel Lbl1;
         private Label Lbl3;
+        private Button ExeRedirCfgBtn;
     }
 }

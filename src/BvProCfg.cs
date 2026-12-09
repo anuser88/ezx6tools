@@ -21,7 +21,7 @@ namespace ezx6tools
             InitializeComponent();
         }
 
-        private void Form2_Load(object sender, EventArgs e)
+        private void BvProCfg_Load(object sender, EventArgs e)
         {
             RenderTargets();
             EnableOrDisable.Text = config.Activated ? "Disable BvPro" : "Enable BvPro";
@@ -33,7 +33,7 @@ namespace ezx6tools
             bvProCfg.Show();
             opened = true;
         }
-        private void Form2_FormClosed(object sender, FormClosedEventArgs e)
+        private void BvProCfg_FormClosed(object sender, FormClosedEventArgs e)
         {
             opened = false;
         }
@@ -50,15 +50,15 @@ namespace ezx6tools
                 {
                     using var client = new NamedPipeClientStream(
                         ".",
-                        "ezx6t_tools_svc1_bvprohear",
-                        PipeDirection.Out
+                        "ezx6t_tools_svc_hear",
+                        PipeDirection.InOut
                     );
                     client.Connect(3000);
                     using var writer = new StreamWriter(client, Encoding.UTF8)
                     {
                         AutoFlush = true
                     };
-                    writer.WriteLine("reload");
+                    writer.WriteLine("bvpro-reload");
                 }
                 catch { }
             }
@@ -93,7 +93,7 @@ namespace ezx6tools
             }
         }
 
-        private void TargetList_Click(object sender, EventArgs e)
+        private void TargetList_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (TargetList.SelectedItems.Count == 0) return;
             ListViewItem sel = TargetList.SelectedItems[0];
@@ -145,6 +145,22 @@ namespace ezx6tools
                 TheLabel.Text = "Error: Invalid project ID.";
             }
             AddTarget.Enabled = true;
+        }
+
+        private void BvProCfg_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (Save.Enabled)
+            {
+                var result = MessageBox.Show("You have unsaved changes. Do you want to save them before closing?", "Unsaved Changes", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+                if (result == DialogResult.Yes)
+                {
+                    WriteConfigs();
+                }
+                else if (result == DialogResult.Cancel)
+                {
+                    e.Cancel = true;
+                }
+            }
         }
     }
 }

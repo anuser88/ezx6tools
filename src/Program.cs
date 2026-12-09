@@ -4,12 +4,10 @@ namespace ezx6tools
 {
     internal static class Program
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
         [STAThread]
         private static async Task Main(string[] args)
         {
+            Directory.SetCurrentDirectory(AppContext.BaseDirectory);
             if (args.Length == 0)
             {
                 if (InstalledCorrectly())
@@ -26,9 +24,18 @@ namespace ezx6tools
             }
             else
             {
-                if (args[0] == "svc1")
+                if (args[0] == "svc")
                 {
-                    await Svc1.Run();
+#if DEBUG
+                    _ = Task.Run(async () => {
+                        if (int.TryParse(args[1], out int pid))
+                        {
+                            await Process.GetProcessById(pid).WaitForExitAsync();
+                            Environment.Exit(0);
+                        }
+                    });
+#endif
+                    await Svc.Run();
                 }
                 else if (args[0] == "update")
                 {
@@ -44,7 +51,7 @@ namespace ezx6tools
                             "ezx6tools",
                             "updater.exe"
                         );
-                        KillInstances();
+                        await KillInstances();
                         File.Delete(path);
                     }
                     catch { }
@@ -66,13 +73,20 @@ namespace ezx6tools
         private static async Task Checks()
         {
 #if DEBUG
-            ProcessStartInfo psi;
+            var psi = new ProcessStartInfo
+            {
+                FileName = Environment.ProcessPath!,
+                Arguments = $"svc {Environment.ProcessId}",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            Process.Start(psi);
 #else
-            bool svc1TaskNotExists;
+            bool svcTaskNotExists;
             var psi = new ProcessStartInfo
             {
                 FileName = "schtasks.exe",
-                Arguments = "/query /tn ezx6tools-svc1",
+                Arguments = "/query /tn ezx6tools-svc",
                 RedirectStandardOutput = true,
                 UseShellExecute = false,
                 CreateNoWindow = true
@@ -80,9 +94,9 @@ namespace ezx6tools
             using (Process? process = Process.Start(psi))
             {
                 await process?.WaitForExitAsync()!;
-                svc1TaskNotExists = process?.ExitCode == 1;
+                svcTaskNotExists = process?.ExitCode == 1;
             }
-            if (svc1TaskNotExists)
+            if (svcTaskNotExists)
             {
                 psi = new()
                 {
@@ -95,14 +109,6 @@ namespace ezx6tools
                 Process.Start(psi);
             }
 #endif
-            Directory.CreateDirectory(Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ezx6tools"));
-            psi = new ProcessStartInfo
-            {
-                FileName = Environment.ProcessPath,
-                Arguments = "svc1",
-                UseShellExecute = true
-            };
-            Process.Start(psi);
         }
         private static bool InstalledCorrectly()
         {
@@ -122,13 +128,20 @@ namespace ezx6tools
             );
 #endif
         }
-        public static void KillInstances()
+        public static async Task KillInstances()
         {
             string name = "ezx6tools";
             foreach (var p in Process.GetProcessesByName(name))
             {
-                if (p.Id != Environment.ProcessId)
-                    p.Kill();
+                try
+                {
+                    if (p.Id != Environment.ProcessId)
+                    {
+                        p.Kill();
+                        await p.WaitForExitAsync();
+                    }
+                }
+                catch { }
             }
         }
         public static void Uninstall()
@@ -156,7 +169,7 @@ namespace ezx6tools
             ProcessStartInfo psi = new()
             {
                 FileName = "schtasks.exe",
-                Arguments = $"/create /tn ezx6tools-svc1 /tr \"{Path.Join(Updater.appDataPath, "ezx6tools", "ezx6tools.exe")} svc1\" /sc onlogon /f",
+                Arguments = $"/create /tn ezx6tools-svc /tr \"{Path.Join(Updater.appDataPath, "ezx6tools", "ezx6tools.exe")} svc\" /sc onlogon /ru SYSTEM /rl HIGHEST /f",
                 UseShellExecute = false,
                 CreateNoWindow = true
             };

@@ -22,7 +22,7 @@ namespace ezx6tools
 
         private static readonly HttpClient client = new();
 #endif
-        private async void Form1_Load(object sender, EventArgs e)
+        private async void MainForm_Load(object sender, EventArgs e)
         {
             VersionLabel.Text = $"v{verInfo.Version}";
 #if DEBUG
@@ -73,7 +73,9 @@ namespace ezx6tools
 
         private void DevMode()
         {
+#if RELEASE
             MessageBox.Show("Developer mode enabled.");
+#endif
             UpdateStat.Text = "Developer mode enabled.";
         }
 
@@ -97,10 +99,10 @@ namespace ezx6tools
             catch { }
         }
 
-        private void MainForm_FormClosed(object sender, FormClosedEventArgs e)
+        private async void MainForm_FormClosed(object sender, FormClosedEventArgs e)
         {
 #if DEBUG
-            Program.KillInstances();
+            await Program.KillInstances();
 #endif
             Application.Exit();
         }
@@ -132,6 +134,11 @@ namespace ezx6tools
                 FileName = "https://github.com/anuser88",
                 UseShellExecute = true
             });
+        }
+
+        private void ExeRedirCfgBtn_Click(object sender, EventArgs e)
+        {
+            ExeRedirCfg.OpenCfg();
         }
     }
     public class VersionInfo
