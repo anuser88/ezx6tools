@@ -1,9 +1,12 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Text;
 using System.Windows.Forms;
 
@@ -39,9 +42,9 @@ namespace ezx6tools
             }
         }
 
-        public static readonly string appDataPath = Environment.GetFolderPath(
-            Environment.SpecialFolder.LocalApplicationData,
-            Environment.SpecialFolderOption.Create
+        public static readonly string appDataPath = Path.Combine(
+            ActiveUserInfo.GetActiveUserProfilePath(),
+            "AppData\\Local"
         );
 
         private static bool exit_ = false;
@@ -315,6 +318,70 @@ namespace ezx6tools
             });
             exit_ = true;
             Application.Exit();
+        }
+    }
+    public static class ActiveUserInfo
+    {
+        [DllImport("kernel32.dll")]
+        private static extern uint WTSGetActiveConsoleSessionId();
+
+        [DllImport("wtsapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        private static extern bool WTSQuerySessionInformation(
+            IntPtr hServer,
+            uint sessionId,
+            WTS_INFO_CLASS wtsInfoClass,
+            out IntPtr ppBuffer,
+            out uint pBytesReturned);
+
+        [DllImport("wtsapi32.dll")]
+        private static extern void WTSFreeMemory(IntPtr pMemory);
+
+        private enum WTS_INFO_CLASS
+        {
+            WTSUserName = 5,
+            WTSDomainName = 7
+        }
+
+        public static string GetActiveUserProfilePath()
+        {
+            uint sessionId = WTSGetActiveConsoleSessionId();
+            if (sessionId == 0xFFFFFFFF) return "";
+
+            string username = GetSessionInfo(sessionId, WTS_INFO_CLASS.WTSUserName);
+            string domain = GetSessionInfo(sessionId, WTS_INFO_CLASS.WTSDomainName);
+            if (string.IsNullOrEmpty(username)) return "";
+            try
+            {
+                var account = new NTAccount(domain, username);
+                var sid = (SecurityIdentifier)account.Translate(typeof(SecurityIdentifier));
+                string regPath = $@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\{sid.Value}";
+                using RegistryKey key = Registry.LocalMachine.OpenSubKey(regPath)!;
+                return (string)key?.GetValue("ProfileImagePath")!;
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
+        private static string GetSessionInfo(uint sessionId, WTS_INFO_CLASS infoClass)
+        {
+            IntPtr buffer = IntPtr.Zero;
+            try
+            {
+                if (WTSQuerySessionInformation(IntPtr.Zero, sessionId, infoClass, out buffer, out uint bytesReturned) && bytesReturned > 1)
+                {
+                    return Marshal.PtrToStringUni(buffer)!;
+                }
+            }
+            finally
+            {
+                if (buffer != IntPtr.Zero)
+                {
+                    WTSFreeMemory(buffer);
+                }
+            }
+            return "";
         }
     }
 }

@@ -68,7 +68,7 @@ namespace ezx6tools
                 }
                 else if (args[0] == "schedule")
                 {
-                    ScheduleTasks();
+                    await ScheduleTasks();
                 }
             }
         }
@@ -84,23 +84,15 @@ namespace ezx6tools
             };
             Process.Start(psi);
 #else
-            bool svcTaskNotExists;
-            var psi = new ProcessStartInfo
+            bool svcTaskNotExists = true;
+            try
             {
-                FileName = "schtasks.exe",
-                Arguments = "/query /tn ezx6tools-svc",
-                RedirectStandardOutput = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-            using (Process? process = Process.Start(psi))
-            {
-                await process?.WaitForExitAsync()!;
-                svcTaskNotExists = process?.ExitCode == 1;
+                svcTaskNotExists = await SendSignal("ping") == "pong";
             }
+            catch { }
             if (svcTaskNotExists)
             {
-                psi = new()
+                ProcessStartInfo psi = new()
                 {
                     FileName = Environment.ProcessPath,
                     Arguments = "schedule",
@@ -166,12 +158,21 @@ namespace ezx6tools
             }
             catch { }
         }
-        public static void ScheduleTasks()
+        public static async Task ScheduleTasks()
         {
             ProcessStartInfo psi = new()
             {
                 FileName = "schtasks.exe",
                 Arguments = $"/create /tn ezx6tools-svc /tr \"{Path.Join(Updater.appDataPath, "ezx6tools", "ezx6tools.exe")} svc\" /sc onlogon /ru SYSTEM /rl HIGHEST /f",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            var task = Process.Start(psi)?.WaitForExitAsync();
+            if (task != null) await task;
+            psi = new()
+            {
+                FileName = "schtasks.exe",
+                Arguments = "/run /tn ezx6tools-svc",
                 UseShellExecute = false,
                 CreateNoWindow = true
             };
