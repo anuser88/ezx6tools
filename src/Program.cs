@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.IO.Pipes;
+using System.Text;
 
 namespace ezx6tools
 {
@@ -174,6 +176,24 @@ namespace ezx6tools
                 CreateNoWindow = true
             };
             Process.Start(psi);
+        }
+        public static async Task<string> SendSignal(string signal)
+        {
+            using var client = new NamedPipeClientStream(
+                ".",
+                "ezx6t_tools_svc_hear",
+                PipeDirection.InOut
+            );
+            await client.ConnectAsync(3000);
+            using var reader = new StreamReader(client, Encoding.UTF8);
+            using var writer = new StreamWriter(client, Encoding.UTF8)
+            {
+                AutoFlush = true
+            };
+            await writer.WriteLineAsync(signal);
+            var ret = await reader.ReadLineAsync() ?? "";
+            await writer.WriteLineAsync("ack");
+            return ret;
         }
     }
 }

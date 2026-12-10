@@ -20,7 +20,8 @@ namespace ezx6tools
 			for (; ; )
 			{
 				Task[] tasks = [
-					BvPro.Run()
+					BvPro.Run(),
+					ExeRedirExe.Run()
 				];
 				await Task.WhenAll(tasks);
 				await Task.Delay(10000);
@@ -36,32 +37,51 @@ namespace ezx6tools
             if (!createdNew) Environment.Exit(1);
             _ = Hear();
         }
-        public static async Task Hear()
-        {
-            var security = new PipeSecurity();
-            security.AddAccessRule(new PipeAccessRule(
-                new SecurityIdentifier(WellKnownSidType.WorldSid, null),
-                PipeAccessRights.ReadWrite,
-                AccessControlType.Allow
-            ));
+		public static async Task Hear()
+		{
+			var security = new PipeSecurity();
+			security.AddAccessRule(new PipeAccessRule(
+				new SecurityIdentifier(WellKnownSidType.WorldSid, null),
+				PipeAccessRights.ReadWrite,
+				AccessControlType.Allow
+			));
 			for (; ; )
 			{
-				using var server = NamedPipeServerStreamAcl.Create(
-					"ezx6t_tools_svc_hear",
-					PipeDirection.InOut,
-					1,
-					PipeTransmissionMode.Byte,
-					PipeOptions.Asynchronous,
-					4096,
-					4096,
-					security
-				);
-				await server.WaitForConnectionAsync();
-				using var reader = new StreamReader(server, Encoding.UTF8);
-				string? cmd = await reader.ReadLineAsync();
-				if (cmd == "bvpro-reload") BvPro.Restart();
+				try
+				{
+					using var server = NamedPipeServerStreamAcl.Create(
+						"ezx6t_tools_svc_hear",
+						PipeDirection.InOut,
+						1,
+						PipeTransmissionMode.Byte,
+						PipeOptions.Asynchronous,
+						4096,
+						4096,
+						security
+					);
+					await server.WaitForConnectionAsync();
+					using var reader = new StreamReader(server, Encoding.UTF8);
+					using var writer = new StreamWriter(server, Encoding.UTF8) { AutoFlush = true };
+					string? cmd = await reader.ReadLineAsync();
+					if (cmd == "bvpro-reload")
+					{
+						BvPro.Restart();
+						await writer.WriteLineAsync("ok");
+					}
+					else if (cmd == "exeredir-reload")
+					{
+						ExeRedirExe.Restart();
+						await writer.WriteLineAsync("ok");
+					}
+					else if (cmd == "ping")
+					{
+						await writer.WriteLineAsync("pong");
+					}
+					await reader.ReadLineAsync(); // ack
+				}
+				catch { }
 			}
-        }
+		}
     }
 	public class BvPro
 	{

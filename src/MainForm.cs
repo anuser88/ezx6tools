@@ -47,6 +47,7 @@ namespace ezx6tools
                 UpdateStat.Text = "Failed to retrieve version info.";
             }
 #endif
+            DesktopShortcutToggle.Checked = File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "ezx6tools.lnk"));
         }
 
         private void BvProCfgBtn_Click(object sender, EventArgs e)
@@ -127,7 +128,7 @@ namespace ezx6tools
             CleanBtn.Enabled = true;
         }
 
-        private void Lbl1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void Lbl2_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             Process.Start(new ProcessStartInfo
             {
@@ -139,6 +140,18 @@ namespace ezx6tools
         private void ExeRedirCfgBtn_Click(object sender, EventArgs e)
         {
             ExeRedirCfg.OpenCfg();
+        }
+
+        private void DesktopShortcutToggle_CheckedChanged(object sender, EventArgs e)
+        {
+            if (DesktopShortcutToggle.Checked)
+            {
+                Updater.CreateDesktopShortcut(Environment.ProcessPath!);
+            }
+            else
+            {
+                File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "ezx6tools.lnk"));
+            }
         }
     }
     public class VersionInfo

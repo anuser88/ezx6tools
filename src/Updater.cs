@@ -85,6 +85,10 @@ namespace ezx6tools
                 SiBu.Visible = true;
                 UninsBtn.Visible = true;
             }
+            if (repair_ && !update_)
+            {
+                LaunchButt.Visible = true;
+            }
         }
 
         private async Task UpdateApp()
@@ -165,6 +169,7 @@ namespace ezx6tools
             else
             {
                 InstallBtn.Visible = false;
+                LaunchButt.Visible = false;
                 if (uninstall_) _ = Uninstall();
                 else _ = UpdateApp();
             }
@@ -285,7 +290,7 @@ namespace ezx6tools
             Program.Uninstall();
         }
 
-        private static void CreateDesktopShortcut(string path)
+        public static void CreateDesktopShortcut(string path)
         {
             string d = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             string s = Path.Combine(d, "ezx6tools.lnk");
@@ -295,6 +300,21 @@ namespace ezx6tools
             shortcut.WorkingDirectory = Path.GetDirectoryName(path);
             shortcut.Description = "Tools made by ezx6t.";
             shortcut.Save();
+        }
+
+        private void LaunchButt_Click(object sender, EventArgs e)
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = Path.Combine(
+                    appDataPath,
+                    "ezx6tools",
+                    "ezx6tools.exe"
+                ),
+                UseShellExecute = true
+            });
+            exit_ = true;
+            Application.Exit();
         }
     }
 }

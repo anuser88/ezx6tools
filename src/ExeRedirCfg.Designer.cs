@@ -41,6 +41,8 @@
             SelectedLbl = new Label();
             RmTargetBtn = new Button();
             SetBtn = new Button();
+            SaveChanges = new Button();
+            DiscardChanges = new Button();
             SuspendLayout();
             // 
             // ExeList
@@ -53,7 +55,7 @@
             ExeList.TabIndex = 0;
             ExeList.UseCompatibleStateImageBehavior = false;
             ExeList.View = View.Details;
-            ExeList.SelectedIndexChanged += ExeList_SelectedIndexChanged;
+            ExeList.Click += ExeList_Click;
             // 
             // ColumnIndex
             // 
@@ -130,6 +132,7 @@
             RmTargetBtn.TabIndex = 7;
             RmTargetBtn.Text = "Remove";
             RmTargetBtn.UseVisualStyleBackColor = true;
+            RmTargetBtn.Click += RmTargetBtn_Click;
             // 
             // SetBtn
             // 
@@ -141,11 +144,35 @@
             SetBtn.UseVisualStyleBackColor = true;
             SetBtn.Click += SetBtn_Click;
             // 
+            // SaveChanges
+            // 
+            SaveChanges.Enabled = false;
+            SaveChanges.Location = new Point(497, 44);
+            SaveChanges.Name = "SaveChanges";
+            SaveChanges.Size = new Size(117, 23);
+            SaveChanges.TabIndex = 9;
+            SaveChanges.Text = "Save Changes";
+            SaveChanges.UseVisualStyleBackColor = true;
+            SaveChanges.Click += SaveChanges_Click;
+            // 
+            // DiscardChanges
+            // 
+            DiscardChanges.Enabled = false;
+            DiscardChanges.Location = new Point(497, 78);
+            DiscardChanges.Name = "DiscardChanges";
+            DiscardChanges.Size = new Size(117, 23);
+            DiscardChanges.TabIndex = 10;
+            DiscardChanges.Text = "Discard Changes";
+            DiscardChanges.UseVisualStyleBackColor = true;
+            DiscardChanges.Click += DiscardChanges_Click;
+            // 
             // ExeRedirCfg
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(DiscardChanges);
+            Controls.Add(SaveChanges);
             Controls.Add(SetBtn);
             Controls.Add(RmTargetBtn);
             Controls.Add(SelectedLbl);
@@ -161,6 +188,8 @@
             MinimumSize = new Size(816, 489);
             Name = "ExeRedirCfg";
             Text = "ExeRedir Config";
+            FormClosing += ExeRedirCfg_FormClosing;
+            FormClosed += ExeRedirCfg_FormClosed;
             Load += ExeRedirCfg_Load;
             ResumeLayout(false);
             PerformLayout();
@@ -180,5 +209,7 @@
         private Label SelectedLbl;
         private Button RmTargetBtn;
         private Button SetBtn;
+        private Button SaveChanges;
+        private Button DiscardChanges;
     }
 }

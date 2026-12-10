@@ -14,11 +14,14 @@ namespace ezx6tools
     {
         private static bool opened = false;
         private static readonly HttpClient client = new();
-        private static BvProConfigFormat config = BvPro.ReadConfigs();
+        private static BvProConfigFormat config = new();
         private static int select = -1;
+        private static BvProCfg? instance = null;
+
         public BvProCfg()
         {
             InitializeComponent();
+            config = BvPro.ReadConfigs();
         }
 
         private void BvProCfg_Load(object sender, EventArgs e)
@@ -28,39 +31,34 @@ namespace ezx6tools
         }
         public static void OpenCfg()
         {
-            if (opened) return;
-            BvProCfg bvProCfg = new();
-            bvProCfg.Show();
+            if (opened)
+            {
+                instance?.Activate();
+                return;
+            }
+            instance = new();
+            instance.Show();
             opened = true;
         }
         private void BvProCfg_FormClosed(object sender, FormClosedEventArgs e)
         {
             opened = false;
+            instance = null;
         }
 
-        private void WriteConfigs()
+        private async Task WriteConfigs()
         {
             try
             {
-                File.WriteAllText(Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ezx6tools", "bvprocfg.json"), JsonSerializer.Serialize(config));
+                await File.WriteAllTextAsync(Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ezx6tools", "bvprocfg.json"), JsonSerializer.Serialize(config));
                 Save.Enabled = false;
                 Discard.Enabled = false;
                 TheLabel.Text = "Config saved successfully.";
                 try
                 {
-                    using var client = new NamedPipeClientStream(
-                        ".",
-                        "ezx6t_tools_svc_hear",
-                        PipeDirection.InOut
-                    );
-                    client.Connect(3000);
-                    using var writer = new StreamWriter(client, Encoding.UTF8)
-                    {
-                        AutoFlush = true
-                    };
-                    writer.WriteLine("bvpro-reload");
+                    await Program.SendSignal("bvpro-reload");
                 }
-                catch { }
+                catch (Exception e) { TheLabel.Text = $"Error: {e.Message}"; }
             }
             catch (Exception e)
             {
@@ -68,9 +66,9 @@ namespace ezx6tools
             }
         }
 
-        private void Save_Click(object sender, EventArgs e)
+        private async void Save_Click(object sender, EventArgs e)
         {
-            WriteConfigs();
+            await WriteConfigs();
         }
 
         private void Discard_Click(object sender, EventArgs e)
@@ -147,14 +145,14 @@ namespace ezx6tools
             AddTarget.Enabled = true;
         }
 
-        private void BvProCfg_FormClosing(object sender, FormClosingEventArgs e)
+        private async void BvProCfg_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (Save.Enabled)
             {
                 var result = MessageBox.Show("You have unsaved changes. Do you want to save them before closing?", "Unsaved Changes", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
                 if (result == DialogResult.Yes)
                 {
-                    WriteConfigs();
+                    await WriteConfigs();
                 }
                 else if (result == DialogResult.Cancel)
                 {
