@@ -80,7 +80,7 @@ namespace ezx6tools
             bool svcTaskNotExists = true;
             try
             {
-                svcTaskNotExists = await SendSignal("ping") == "pong";
+                svcTaskNotExists = await SendSignal("ping") != "pong";
             }
             catch { }
             if (svcTaskNotExists)
