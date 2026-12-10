@@ -137,7 +137,6 @@ namespace ezx6tools
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = path,
-                    Arguments = "cleanup",
                     UseShellExecute = true
                 });
                 Application.Exit();

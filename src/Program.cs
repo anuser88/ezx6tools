@@ -15,6 +15,16 @@ namespace ezx6tools
                 if (InstalledCorrectly())
                 {
                     _ = Checks();
+                    try
+                    {
+                        string path = Path.Combine(
+                            Updater.appDataPath,
+                            "ezx6tools",
+                            "updater.exe"
+                        );
+                        File.Delete(path);
+                    }
+                    catch { }
                     ApplicationConfiguration.Initialize();
                     Application.Run(new MainForm());
                 }
@@ -43,23 +53,6 @@ namespace ezx6tools
                 {
                     ApplicationConfiguration.Initialize();
                     Application.Run(new Updater(true));
-                }
-                else if (args[0] == "cleanup")
-                {
-                    try
-                    {
-                        string path = Path.Combine(
-                            Updater.appDataPath,
-                            "ezx6tools",
-                            "updater.exe"
-                        );
-                        await KillInstances();
-                        File.Delete(path);
-                    }
-                    catch { }
-                    _ = Checks();
-                    ApplicationConfiguration.Initialize();
-                    Application.Run(new MainForm());
                 }
                 else if (args[0] == "uninstall")
                 {

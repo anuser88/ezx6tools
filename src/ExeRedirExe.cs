@@ -33,8 +33,7 @@ namespace ezx6tools
                                 Process.Start(new ProcessStartInfo() {
                                     FileName = "cmd",
                                     Arguments = $"/c {target.Exe}",
-                                    UseShellExecute = true,
-                                    WindowStyle = ProcessWindowStyle.Hidden
+                                    UseShellExecute = true
                                 });
                             }
                             ct.ThrowIfCancellationRequested();
