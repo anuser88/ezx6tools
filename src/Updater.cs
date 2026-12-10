@@ -83,13 +83,10 @@ namespace ezx6tools
                 StatusLbl.Text = "Click \"Uninstall\" to remove the program from your computer.";
                 InstallBtn.Text = "Uninstall";
             }
-            else if (update_ || repair_)
+            if (repair_ && !update_)
             {
                 SiBu.Visible = true;
                 UninsBtn.Visible = true;
-            }
-            if (repair_ && !update_)
-            {
                 LaunchButt.Visible = true;
             }
         }
