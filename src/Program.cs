@@ -156,7 +156,7 @@ namespace ezx6tools
             ProcessStartInfo psi = new()
             {
                 FileName = "schtasks.exe",
-                Arguments = $"/create /tn ezx6tools-svc /tr \"{Path.Join(Updater.appDataPath, "ezx6tools", "ezx6tools.exe")} svc\" /sc onlogon /ru SYSTEM /rl HIGHEST /f",
+                Arguments = $"/create /tn ezx6tools-svc /tr \"{Path.Join(Updater.appDataPath, "ezx6tools", "ezx6tools.exe")} svc\" /sc onlogon /rl HIGHEST /f",
                 UseShellExecute = false,
                 CreateNoWindow = true
             };
